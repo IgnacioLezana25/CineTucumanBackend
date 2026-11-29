@@ -80,11 +80,22 @@ El archivo lo lee `ConfigModule` de `@nestjs/config`, que se registra una sola v
 import { IsNotEmpty, IsString } from 'class-validator';
 
 export class CreatePeliculaDto {
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: 'El título tiene que ser un texto.' })
+  @IsNotEmpty({ message: 'Falta completar el título.' })
   titulo: string;
 }
 ```
+
+**Mensajes propios.** Cada decorador recibe el texto del error que se responde si no se cumple, dentro de un objeto `{ message: '…' }`: en los que no llevan otros parámetros va solo (`@IsString({ message: '…' })`) y en los que sí lo llevan va al final (`@MaxLength(60, { message: '…' })`, `@IsIn(['2D', '3D'], { message: '…' })`). El texto puede usar `$constraint1`, que se reemplaza por el primer parámetro del decorador, para no repetir el número o los valores permitidos:
+
+```ts
+@IsOptional()
+@IsString({ message: 'La descripción tiene que ser un texto.' })
+@MaxLength(200, { message: 'La descripción puede tener hasta $constraint1 caracteres.' })
+descripcion?: string;
+```
+
+`@IsOptional()` no lleva mensaje porque no puede fallar: solo omite las demás validaciones cuando el campo no viene. Los mensajes están redactados como reglas («puede tener hasta 200 caracteres») y no como acusaciones, porque cuando un campo falta también fallan sus otros decoradores y se responden todos juntos en una lista. Los dtos de actualización (`Update…Dto`) heredan los mensajes de los de creación.
 
 El pipe se crea con tres opciones:
 
