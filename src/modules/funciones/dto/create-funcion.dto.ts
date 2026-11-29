@@ -13,15 +13,28 @@ import {
 } from 'class-validator';
 
 export class CreateFuncionDto {
-  @IsInt()
-  @IsPositive()
+  @IsInt({
+    message: 'El identificador de la película tiene que ser un número entero.',
+  })
+  @IsPositive({
+    message: 'El identificador de la película tiene que ser mayor que cero.',
+  })
   peliculaId: number;
 
-  @IsInt()
-  @IsPositive()
+  @IsInt({
+    message: 'El identificador de la sala tiene que ser un número entero.',
+  })
+  @IsPositive({
+    message: 'El identificador de la sala tiene que ser mayor que cero.',
+  })
   salaId: number;
 
-  @IsISO8601({ strict: true })
+  @IsISO8601(
+    { strict: true },
+    {
+      message: 'La fecha y hora de inicio no tiene un formato de fecha válido.',
+    },
+  )
   @Matches(
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/,
     {
@@ -31,17 +44,26 @@ export class CreateFuncionDto {
   )
   iniciaEn: string;
 
-  @IsIn(['2D', '3D'])
+  @IsIn(['2D', '3D'], {
+    message: 'El formato tiene que ser uno de estos valores: $constraint1.',
+  })
   formato: string;
 
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(30)
+  @IsString({ message: 'El idioma tiene que ser un texto.' })
+  @IsNotEmpty({ message: 'Falta completar el idioma.' })
+  @MaxLength(30, {
+    message: 'El idioma puede tener hasta $constraint1 caracteres.',
+  })
   idioma?: string;
 
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @IsPositive()
-  @Max(99999999.99)
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: 'El precio tiene que ser un número con hasta 2 decimales.' },
+  )
+  @IsPositive({ message: 'El precio tiene que ser mayor que cero.' })
+  @Max(99999999.99, {
+    message: 'El precio puede ser como máximo $constraint1.',
+  })
   precio: number;
 }
